@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopHub - Your Amazon-Style E-commerce Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Amazon-style Header -->
+    <header class="amazon-header">
+        <div class="container">
+            <!-- Top navigation -->
+            <div class="header-top">
+                <div class="logo-section">
+                    <a href="#" class="logo-link" onclick="app.showPage('home')">
+                        <h1 class="logo">ShopHub</h1>
+                        <span class="logo-tagline">.com</span>
+                    </a>
+                </div>
+                
+                <div class="location-section">
+                    <div class="location-icon">📍</div>
+                    <div class="location-text">
+                        <span class="location-label">Deliver to</span>
+                        <span class="location-name">Your Location</span>
+                    </div>
+                </div>
+
+                <div class="search-section">
+                    <select id="searchCategory" class="search-category">
+                        <option value="">All</option>
+                    </select>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search ShopHub">
+                    <button id="searchBtn" class="search-btn">🔍</button>
+                </div>
+
+                <div class="account-section">
+                    <div class="account-menu" id="accountMenu">
+                        <div class="account-text">
+                            <span class="account-greeting">Hello, <span id="userGreeting">Sign in</span></span>
+                            <span class="account-label">Account & Lists</span>
+                        </div>
+                        <div class="account-dropdown" id="accountDropdown">
+                            <div id="signedOutMenu" class="auth-menu">
+                                <button class="btn btn--primary btn--full-width" onclick="app.openModal('loginModal')">Sign In</button>
+                                <p>New customer? <a href="#" onclick="app.openModal('registerModal')">Start here.</a></p>
+                            </div>
+                            <div id="signedInMenu" class="user-menu hidden">
+                                <div class="menu-section">
+                                    <h4>Your Account</h4>
+                                    <a href="#" onclick="app.showProfile()">Your Profile</a>
+                                    <a href="#" onclick="app.showOrders()">Your Orders</a>
+                                    <a href="#" id="adminMenuLink" class="hidden" onclick="app.showPage('admin')">Admin Dashboard</a>
+                                </div>
+                                <hr>
+                                <a href="#" onclick="app.logout()">Sign Out</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cart-section">
+                    <a href="#" class="cart-link" onclick="app.showPage('cart')">
+                        <div class="cart-icon">🛒</div>
+                        <span class="cart-count" id="cartCount">0</span>
+                        <span class="cart-label">Cart</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Secondary navigation -->
+            <div class="header-bottom">
+                <div class="nav-menu">
+                    <a href="#" class="nav-item" onclick="app.showPage('home')">
+                        <span class="nav-icon">☰</span> All
+                    </a>
+                    <a href="#" class="nav-item" onclick="app.showPage('deals')">Today's Deals</a>
+                    <a href="#" class="nav-item" onclick="app.filterByCategory(1)">Electronics</a>
+                    <a href="#" class="nav-item" onclick="app.filterByCategory(2)">Fashion</a>
+                    <a href="#" class="nav-item" onclick="app.filterByCategory(3)">Books</a>
+                    <a href="#" class="nav-item" onclick="app.filterByCategory(4)">Home & Garden</a>
+                    <a href="#" class="nav-item" onclick="app.filterByCategory(5)">Sports</a>
+                    <a href="#" class="nav-item" onclick="app.filterByCategory(6)">Beauty</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Homepage -->
+        <section id="homePage" class="page active">
+            <!-- Hero Banner -->
+            <div class="hero-banner">
+                <div class="banner-slides">
+                    <div class="banner-slide active" style="background: var(--color-bg-1);">
+                        <div class="banner-content">
+                            <h2>Welcome to ShopHub</h2>
+                            <p>Discover amazing products at unbeatable prices</p>
+                            <button class="btn btn--primary" onclick="app.showPage('products')">Shop Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container">
+                <!-- Product Sections -->
+                <section class="product-section">
+                    <h2>Today's Deals</h2>
+                    <div class="product-carousel" id="dealsCarousel">
+                        <!-- Deals will be populated by JS -->
+                    </div>
+                </section>
+
+                <section class="product-section">
+                    <h2>Recommended for You</h2>
+                    <div class="product-grid" id="recommendedProducts">
+                        <!-- Products will be populated by JS -->
+                    </div>
+                </section>
+
+                <section class="product-section">
+                    <h2>Shop by Category</h2>
+                    <div class="categories-grid" id="categoriesGrid">
+                        <!-- Categories will be populated by JS -->
+                    </div>
+                </section>
+
+                <section class="product-section">
+                    <h2>Electronics</h2>
+                    <div class="product-carousel" id="electronicsCarousel">
+                        <!-- Electronics will be populated by JS -->
+                    </div>
+                </section>
+
+                <section class="product-section">
+                    <h2>Fashion</h2>
+                    <div class="product-carousel" id="fashionCarousel">
+                        <!-- Fashion will be populated by JS -->
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <!-- Products Page -->
+        <section id="productsPage" class="page">
+            <div class="container">
+                <div class="breadcrumb">
+                    <a href="#" onclick="app.showPage('home')">Home</a> > 
+                    <span id="categoryBreadcrumb">Products</span>
+                </div>
+                
+                <div class="products-header">
+                    <h1 id="productsTitle">All Products</h1>
+                    <div class="products-filters">
+                        <select id="categoryFilter" class="form-control">
+                            <option value="">All Categories</option>
+                        </select>
+                        <select id="sortFilter" class="form-control">
+                            <option value="relevance">Relevance</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="rating">Customer Rating</option>
+                            <option value="newest">Newest Arrivals</option>
+                        </select>
+                        <div class="price-filter">
+                            <input type="number" id="minPrice" class="form-control" placeholder="Min">
+                            <span>to</span>
+                            <input type="number" id="maxPrice" class="form-control" placeholder="Max">
+                            <button id="applyFilters" class="btn btn--secondary">Go</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="results-info">
+                    <span id="resultsCount">Loading products...</span>
+                </div>
+                
+                <div class="products-grid" id="productsGrid">
+                    <!-- Products will be populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Detail Page -->
+        <section id="productDetailPage" class="page">
+            <div class="container">
+                <div class="breadcrumb" id="productBreadcrumb">
+                    <!-- Breadcrumb will be populated by JS -->
+                </div>
+                <div class="product-detail-content" id="productDetailContent">
+                    <!-- Product details will be populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Cart Page -->
+        <section id="cartPage" class="page">
+            <div class="container">
+                <div class="cart-container">
+                    <div class="cart-main">
+                        <h1>Shopping Cart</h1>
+                        <div id="cartItems">
+                            <!-- Cart items will be populated by JS -->
+                        </div>
+                        <div id="cartEmpty" class="cart-empty hidden">
+                            <div class="empty-cart-content">
+                                <h2>Your shopping cart is empty</h2>
+                                <p>Shop today's deals</p>
+                                <button class="btn btn--primary" onclick="app.showPage('home')">Continue Shopping</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cart-sidebar">
+                        <div class="cart-summary" id="cartSummary">
+                            <!-- Cart summary will be populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Page -->
+        <section id="adminPage" class="page">
+            <div class="container">
+                <div class="admin-header">
+                    <h1>Admin Dashboard</h1>
+                    <div class="admin-tabs">
+                        <button class="tab-btn active" onclick="app.showAdminTab('products')">Products</button>
+                        <button class="tab-btn" onclick="app.showAdminTab('categories')">Categories</button>
+                        <button class="tab-btn" onclick="app.showAdminTab('users')">Users</button>
+                        <button class="tab-btn" onclick="app.showAdminTab('orders')">Orders</button>
+                    </div>
+                </div>
+
+                <!-- Products Management -->
+                <div id="adminProducts" class="admin-section active">
+                    <div class="admin-actions">
+                        <button class="btn btn--primary" onclick="app.openProductForm()">Add New Product</button>
+                    </div>
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Image</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Rating</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminProductsTable">
+                                <!-- Products will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Categories Management -->
+                <div id="adminCategories" class="admin-section">
+                    <div class="admin-actions">
+                        <button class="btn btn--primary" onclick="app.openCategoryForm()">Add New Category</button>
+                    </div>
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Products</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminCategoriesTable">
+                                <!-- Categories will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Users Management -->
+                <div id="adminUsers" class="admin-section">
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Role</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersTable">
+                                <!-- Users will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Orders Management -->
+                <div id="adminOrders" class="admin-section">
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminOrdersTable">
+                                <!-- Orders will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal hidden">
+        <div class="modal-overlay" onclick="app.closeModal('loginModal')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Sign In</h2>
+                <button class="modal-close" onclick="app.closeModal('loginModal')">&times;</button>
+            </div>
+            <form id="loginForm" class="modal-form">
+                <div class="form-group">
+                    <label class="form-label">Email or Phone</label>
+                    <input type="email" id="loginEmail" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="loginPassword" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn--primary btn--full-width">Sign In</button>
+            </form>
+            <div class="modal-footer">
+                <p>New to ShopHub? <a href="#" onclick="app.switchModal('loginModal', 'registerModal')">Create your ShopHub account</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal hidden">
+        <div class="modal-overlay" onclick="app.closeModal('registerModal')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create Account</h2>
+                <button class="modal-close" onclick="app.closeModal('registerModal')">&times;</button>
+            </div>
+            <form id="registerForm" class="modal-form">
+                <div class="form-group">
+                    <label class="form-label">Your name</label>
+                    <input type="text" id="registerName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="registerEmail" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone number</label>
+                    <input type="tel" id="registerPhone" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Address</label>
+                    <textarea id="registerAddress" class="form-control" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="registerPassword" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn--primary btn--full-width">Create your ShopHub account</button>
+            </form>
+            <div class="modal-footer">
+                <p>Already have an account? <a href="#" onclick="app.switchModal('registerModal', 'loginModal')">Sign In</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Form Modal -->
+    <div id="productFormModal" class="modal hidden">
+        <div class="modal-overlay" onclick="app.closeModal('productFormModal')"></div>
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h2 id="productFormTitle">Add Product</h2>
+                <button class="modal-close" onclick="app.closeModal('productFormModal')">&times;</button>
+            </div>
+            <form id="productForm" class="modal-form">
+                <input type="hidden" id="productFormId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" id="productFormName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Brand</label>
+                        <input type="text" id="productFormBrand" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea id="productFormDescription" class="form-control" rows="3" required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Price ($)</label>
+                        <input type="number" step="0.01" id="productFormPrice" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Original Price ($)</label>
+                        <input type="number" step="0.01" id="productFormOriginalPrice" class="form-control">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Stock</label>
+                        <input type="number" id="productFormStock" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select id="productFormCategory" class="form-control" required>
+                            <!-- Categories populated by JS -->
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Image URL</label>
+                    <input type="url" id="productFormImage" class="form-control" placeholder="https://example.com/image.jpg">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary">Save Product</button>
+                    <button type="button" class="btn btn--secondary" onclick="app.closeModal('productFormModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Category Form Modal -->
+    <div id="categoryFormModal" class="modal hidden">
+        <div class="modal-overlay" onclick="app.closeModal('categoryFormModal')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="categoryFormTitle">Add Category</h2>
+                <button class="modal-close" onclick="app.closeModal('categoryFormModal')">&times;</button>
+            </div>
+            <form id="categoryForm" class="modal-form">
+                <input type="hidden" id="categoryFormId">
+                <div class="form-group">
+                    <label class="form-label">Category Name</label>
+                    <input type="text" id="categoryFormName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea id="categoryFormDescription" class="form-control" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Image URL</label>
+                    <input type="url" id="categoryFormImage" class="form-control">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary">Save Category</button>
+                    <button type="button" class="btn btn--secondary" onclick="app.closeModal('categoryFormModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Amazon-style Footer -->
+    <footer class="amazon-footer">
+        <div class="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+            Back to top
+        </div>
+        <div class="footer-main">
+            <div class="container">
+                <div class="footer-columns">
+                    <div class="footer-column">
+                        <h4>Get to Know Us</h4>
+                        <ul>
+                            <li><a href="#" onclick="app.showPlaceholderPage('about')">About ShopHub</a></li>
+                            <li><a href="#" onclick="app.showPlaceholderPage('careers')">Careers</a></li>
+                            <li><a href="#" onclick="app.showPlaceholderPage('press')">Press Releases</a></li>
+                            <li><a href="#" onclick="app.showPlaceholderPage('blog')">ShopHub Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Make Money with Us</h4>
+                        <ul>
+                            <li><a href="#" onclick="app.showPlaceholderPage('sell')">Sell on ShopHub</a></li>
+                            <li><a href="#" onclick="app.showPlaceholderPage('business')">ShopHub Business</a></li>
+                            <li><a href="#" onclick="app.showPlaceholderPage('advertise')">Advertise Your Products</a></li>
+                            <li><a href="#" onclick="app.showPlaceholderPage('affiliate')">Become an Affiliate</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>ShopHub Payment Products</h4>
+                        <ul>
+                            <li><a href="#" onclick="app.showPlaceholderPage('credit-card')">ShopHub Credit Card</a></li>
+                            <li><a href="#" onclick="app.showPlaceholderPage('payment')">Payment Methods</a></li>
+                            <li><a href="#" onclick="app.showPlaceholderPage('gift-cards')">Gift Cards</a></li>
+                            <li><a href="#" onclick="app.showPlaceholderPage('currency')">Currency Converter</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Let Us Help You</h4>
+                        <ul>
+                            <li><a href="#" onclick="app.showPlaceholderPage('help')">Help Center</a></li>
+                            <li><a href="#" onclick="app.showPlaceholderPage('orders')">Your Orders</a></li>
+                            <li><a href="#" onclick="app.showPlaceholderPage('shipping')">Shipping Rates & Policies</a></li>
+                            <li><a href="#" onclick="app.showPlaceholderPage('returns')">Returns & Replacements</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="footer-logo">
+                    <a href="#" onclick="app.showPage('home')">ShopHub</a>
+                </div>
+                <div class="footer-links">
+                    <a href="#" onclick="app.showPlaceholderPage('conditions')">Conditions of Use</a>
+                    <a href="#" onclick="app.showPlaceholderPage('privacy')">Privacy Notice</a>
+                    <a href="#" onclick="app.showPlaceholderPage('interest-ads')">Interest-Based Ads</a>
+                </div>
+                <div class="footer-copyright">
+                    <p>&copy; 2025 ShopHub.com, Inc. or its affiliates</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
